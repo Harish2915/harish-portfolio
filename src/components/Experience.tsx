@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Briefcase, Calendar, Building2, CheckCircle2 } from "lucide-react";
+import { Calendar, Building2, CheckCircle2 } from "lucide-react";
+import { useSectionEntrance } from "@/context/AnimationContext";
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -47,16 +48,30 @@ const EXPERIENCES: ExperienceItem[] = [
       "Implemented reusable UI components and responsive layouts to deliver consistent user experiences across different screen sizes.",
       "Worked on application debugging, testing, and performance improvements to ensure reliable and user-friendly applications.",
     ],
-    technologies: ["Flutter", "Dart", "Next.js", "Node.js", "Firebase", "Supabase", "PostgreSQL", "Google Auth"],
+    technologies: [
+      "Flutter",
+      "Dart",
+      "Next.js",
+      "Node.js",
+      "Firebase",
+      "Supabase",
+      "PostgreSQL",
+      "Google Auth",
+    ],
     isCurrentOrRecent: false,
   },
 ];
 
 export default function Experience() {
   const shouldReduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const hasEntered = useSectionEntrance("experience", sectionRef);
+
+  const d = (offset: number) => (shouldReduceMotion || !hasEntered ? 0 : offset);
 
   return (
     <section
+      ref={sectionRef}
       id="experience"
       className="relative w-full bg-white pt-8 pb-28 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24 px-3.5 sm:px-8 md:px-12 lg:px-16 xl:px-20 overflow-x-clip scroll-mt-20"
     >
@@ -71,11 +86,16 @@ export default function Experience() {
             {/* Eyebrow badge */}
             <motion.div
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 10 }
+              }
               transition={{
                 duration: shouldReduceMotion ? 0.25 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.1,
+                delay: d(0.1),
                 ease: LUXURY_EASE,
               }}
               className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2"
@@ -91,11 +111,16 @@ export default function Experience() {
               <span className="block overflow-hidden">
                 <motion.span
                   initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  animate={
+                    hasEntered
+                      ? { opacity: 1, y: 0 }
+                      : shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 12 }
+                  }
                   transition={{
                     duration: shouldReduceMotion ? 0.25 : 0.55,
-                    delay: shouldReduceMotion ? 0 : 0.2,
+                    delay: d(0.2),
                     ease: LUXURY_EASE,
                   }}
                   className="block"
@@ -106,11 +131,16 @@ export default function Experience() {
               <span className="block overflow-hidden">
                 <motion.span
                   initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  animate={
+                    hasEntered
+                      ? { opacity: 1, y: 0 }
+                      : shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 12 }
+                  }
                   transition={{
                     duration: shouldReduceMotion ? 0.25 : 0.55,
-                    delay: shouldReduceMotion ? 0 : 0.28,
+                    delay: d(0.28),
                     ease: LUXURY_EASE,
                   }}
                   className="block"
@@ -123,11 +153,16 @@ export default function Experience() {
             {/* Short Supporting Text */}
             <motion.p
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 10 }
+              }
               transition={{
                 duration: shouldReduceMotion ? 0.25 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.36,
+                delay: d(0.36),
                 ease: LUXURY_EASE,
               }}
               className="text-xs sm:text-[15px] text-zinc-600 font-sans leading-relaxed mb-4 sm:mb-6 max-w-sm text-justify"
@@ -138,11 +173,16 @@ export default function Experience() {
             {/* Premium Pill / Badge */}
             <motion.div
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 8 }
+              }
               transition={{
-                duration: 0.4,
-                delay: shouldReduceMotion ? 0 : 0.42,
+                duration: shouldReduceMotion ? 0.25 : 0.4,
+                delay: d(0.42),
                 ease: LUXURY_EASE,
               }}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#fafaf9] border border-zinc-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03),0_4px_12px_rgba(0,0,0,0.04)] text-zinc-700 text-[11px] sm:text-xs font-semibold select-none"
@@ -155,7 +195,7 @@ export default function Experience() {
           {/* RIGHT COLUMN: Editorial Timeline */}
           <div className="lg:col-span-8 xl:col-span-8.5 w-full">
             <div className="relative">
-              {/* Very Thin Vertical Timeline Connector Line running down through center of all markers */}
+              {/* Very Thin Vertical Timeline Connector Line */}
               <div
                 className="absolute left-[10px] sm:left-[12px] top-6 bottom-6 w-[2px] -translate-x-1/2 bg-gradient-to-b from-[#ea580c] via-zinc-200 to-zinc-200/40 pointer-events-none"
                 aria-hidden="true"
@@ -170,11 +210,16 @@ export default function Experience() {
                     <motion.div
                       key={exp.id}
                       initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.15 }}
+                      animate={
+                        hasEntered
+                          ? { opacity: 1, y: 0 }
+                          : shouldReduceMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, y: 16 }
+                      }
                       transition={{
                         duration: shouldReduceMotion ? 0.25 : 0.5,
-                        delay: shouldReduceMotion ? 0 : 0.15 * idx,
+                        delay: d(0.15 * idx),
                         ease: LUXURY_EASE,
                       }}
                       style={
@@ -185,18 +230,20 @@ export default function Experience() {
                       }
                       className="sticky sm:relative top-[var(--mobile-top)] sm:top-auto z-[var(--mobile-z)] sm:z-auto group flex items-start gap-3 sm:gap-4 md:gap-5 transition-[top,box-shadow] duration-300"
                     >
-                      {/* Circular Timeline Indicator Marker - Centered directly on the line */}
+                      {/* Circular Timeline Indicator Marker */}
                       <div className="w-5 sm:w-6 shrink-0 flex items-center justify-center pt-6">
                         <div
-                          className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white flex items-center justify-center z-10 transition-transform duration-300 group-hover:scale-110 ${exp.isCurrentOrRecent
-                            ? "border-2 border-[#ea580c] shadow-[0_0_0_3px_rgba(234,88,12,0.20)]"
-                            : "border-2 border-[#163327] shadow-[0_0_0_3px_rgba(22,51,39,0.12)]"
-                            }`}
+                          className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white flex items-center justify-center z-10 transition-transform duration-300 group-hover:scale-110 ${
+                            exp.isCurrentOrRecent
+                              ? "border-2 border-[#ea580c] shadow-[0_0_0_3px_rgba(234,88,12,0.20)]"
+                              : "border-2 border-[#163327] shadow-[0_0_0_3px_rgba(22,51,39,0.12)]"
+                          }`}
                           aria-hidden="true"
                         >
                           <span
-                            className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${exp.isCurrentOrRecent ? "bg-[#ea580c]" : "bg-[#163327]"
-                              }`}
+                            className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${
+                              exp.isCurrentOrRecent ? "bg-[#ea580c]" : "bg-[#163327]"
+                            }`}
                           />
                         </div>
                       </div>
@@ -235,7 +282,7 @@ export default function Experience() {
                           </h3>
                         </div>
 
-                        {/* Responsibilities List (Rendered only when available) */}
+                        {/* Responsibilities List */}
                         {exp.responsibilities && exp.responsibilities.length > 0 && (
                           <div className="mb-5 sm:mb-6">
                             <ul className="space-y-2.5">
@@ -252,7 +299,7 @@ export default function Experience() {
                           </div>
                         )}
 
-                        {/* Technologies Tags (Rendered only when available) */}
+                        {/* Technologies Tags */}
                         {exp.technologies && exp.technologies.length > 0 && (
                           <div className="pt-2 border-t border-zinc-100 flex flex-wrap items-center gap-2">
                             <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-zinc-400 mr-1">

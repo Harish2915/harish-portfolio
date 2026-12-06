@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Download } from "lucide-react";
 import { navigateToSection } from "@/utils/navigation";
+import { useAnimationContext } from "@/context/AnimationContext";
 import {
   PythonIcon,
   JavaScriptIcon,
@@ -31,8 +32,8 @@ const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
 const stats = [
   { value: "10+", label: "Projects" },
-  { value: "5+", label: "Technologies" },
-  { value: "1+", label: "Years Experience" },
+  { value: "15+", label: "Technologies" },
+  { value: "1", label: "Year Experience" },
   { value: "100%", label: "Passionate" },
 ];
 
@@ -59,24 +60,54 @@ const technologies = [
   { name: "Bootstrap", icon: BootstrapIcon },
 ];
 
+const MARQUEE_TECHNOLOGIES = [...technologies, ...technologies];
+
 export default function Hero() {
   const shouldReduceMotion = useReducedMotion();
+  const { introReady } = useAnimationContext();
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isInView, setIsInView] = useState(true);
+
+  // Pause CSS marquee animation when Hero is scrolled out of view
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setIsInView(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const d = (offset: number) => (shouldReduceMotion || !introReady ? 0 : offset);
 
   return (
-    <section className="relative flex-1 w-full h-full flex flex-col justify-between md:justify-center px-4 sm:px-12 md:px-16 lg:px-20 max-w-[1536px] mx-auto pt-0.5 pb-1 min-[360px]:pt-1 min-[360px]:pb-2 sm:py-3 overflow-hidden">
+    <section
+      ref={sectionRef}
+      className="relative flex-1 w-full h-full flex flex-col justify-between md:justify-center px-4 sm:px-12 md:px-16 lg:px-20 max-w-[1536px] mx-auto pt-0.5 pb-1 min-[360px]:pt-1 min-[360px]:pb-2 sm:py-3 overflow-hidden"
+    >
       {/* Left Column: Headline, Bio, Full-Width Mobile Buttons, Stats, Technologies */}
       <div className="w-full max-w-full md:max-w-2xl lg:max-w-[680px] flex flex-col justify-center z-10 flex-1 md:flex-none">
         {/* 2. Hero eyebrow */}
         <motion.div
-          initial={
-            shouldReduceMotion
-              ? { opacity: 0 }
-              : { opacity: 0, y: 12 }
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+          animate={
+            introReady
+              ? { opacity: 1, y: 0 }
+              : shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12 }
           }
-          animate={{ opacity: 1, y: 0 }}
           transition={{
             duration: shouldReduceMotion ? 0.25 : 0.6,
-            delay: shouldReduceMotion ? 0 : 0.18,
+            delay: d(0.04),
             ease: LUXURY_EASE,
           }}
           className="mb-1 min-[360px]:mb-1.5 min-[400px]:mb-2 sm:mb-1"
@@ -90,15 +121,17 @@ export default function Hero() {
         <h1 className="text-[27px] min-[360px]:text-[30px] min-[400px]:text-[34px] min-[480px]:text-[38px] sm:text-5xl md:text-6xl lg:text-[66px] xl:text-[72px] font-serif font-bold tracking-tight leading-[1.08] sm:leading-[1.05] mb-1.5 min-[360px]:mb-2 min-[400px]:mb-2.5 min-[480px]:mb-3 sm:mb-2.5">
           <span className="block overflow-hidden">
             <motion.span
-              initial={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: 14 }
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+              animate={
+                introReady
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: 14 }
               }
-              animate={{ opacity: 1, y: 0 }}
               transition={{
                 duration: shouldReduceMotion ? 0.25 : 0.65,
-                delay: shouldReduceMotion ? 0 : 0.3,
+                delay: d(0.14),
                 ease: LUXURY_EASE,
               }}
               className="block text-[#12221b]"
@@ -108,15 +141,17 @@ export default function Hero() {
           </span>
           <span className="block overflow-hidden">
             <motion.span
-              initial={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: 14 }
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+              animate={
+                introReady
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: 14 }
               }
-              animate={{ opacity: 1, y: 0 }}
               transition={{
                 duration: shouldReduceMotion ? 0.25 : 0.65,
-                delay: shouldReduceMotion ? 0 : 0.4,
+                delay: d(0.24),
                 ease: LUXURY_EASE,
               }}
               className="block text-[#ea580c] font-brush tracking-wide"
@@ -128,15 +163,17 @@ export default function Hero() {
 
         {/* 4. Description */}
         <motion.p
-          initial={
-            shouldReduceMotion
-              ? { opacity: 0 }
-              : { opacity: 0, y: 12 }
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+          animate={
+            introReady
+              ? { opacity: 1, y: 0 }
+              : shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12 }
           }
-          animate={{ opacity: 1, y: 0 }}
           transition={{
             duration: shouldReduceMotion ? 0.25 : 0.6,
-            delay: shouldReduceMotion ? 0 : 0.52,
+            delay: d(0.36),
             ease: LUXURY_EASE,
           }}
           className="text-[11.5px] min-[360px]:text-[12.5px] min-[400px]:text-[13.5px] min-[480px]:text-[14.5px] sm:text-base md:text-[17px] text-zinc-700 max-w-lg leading-normal min-[360px]:leading-snug mb-2 min-[360px]:mb-2.5 min-[400px]:mb-3 min-[480px]:mb-4 sm:mb-5 font-sans text-left line-clamp-2 sm:line-clamp-none"
@@ -149,14 +186,18 @@ export default function Hero() {
           {/* Primary: View My Work */}
           <motion.div
             initial={
-              shouldReduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0, y: 12, scale: 0.98 }
+              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }
             }
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={
+              introReady
+                ? { opacity: 1, y: 0, scale: 1 }
+                : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 12, scale: 0.98 }
+            }
             transition={{
               duration: shouldReduceMotion ? 0.25 : 0.55,
-              delay: shouldReduceMotion ? 0 : 0.64,
+              delay: d(0.48),
               ease: LUXURY_EASE,
             }}
             className="w-full sm:w-auto"
@@ -180,14 +221,18 @@ export default function Hero() {
           {/* Secondary: Download Resume */}
           <motion.div
             initial={
-              shouldReduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0, y: 12, scale: 0.98 }
+              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }
             }
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={
+              introReady
+                ? { opacity: 1, y: 0, scale: 1 }
+                : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 12, scale: 0.98 }
+            }
             transition={{
               duration: shouldReduceMotion ? 0.25 : 0.55,
-              delay: shouldReduceMotion ? 0 : 0.72,
+              delay: d(0.56),
               ease: LUXURY_EASE,
             }}
             className="w-full sm:w-auto"
@@ -210,15 +255,17 @@ export default function Hero() {
 
         {/* 6. Statistics card - Fade in + tiny stagger for each stat */}
         <motion.div
-          initial={
-            shouldReduceMotion
-              ? { opacity: 0 }
-              : { opacity: 0, y: 14 }
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+          animate={
+            introReady
+              ? { opacity: 1, y: 0 }
+              : shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 14 }
           }
-          animate={{ opacity: 1, y: 0 }}
           transition={{
             duration: shouldReduceMotion ? 0.25 : 0.6,
-            delay: shouldReduceMotion ? 0 : 0.8,
+            delay: d(0.64),
             ease: LUXURY_EASE,
           }}
           className="glass-panel rounded-2xl py-1.5 min-[360px]:py-2 min-[400px]:py-2.5 px-3 min-[360px]:px-3.5 sm:py-3 sm:px-6 w-full max-w-full sm:max-w-lg mb-1.5 min-[360px]:mb-2 min-[400px]:mb-2.5 sm:mb-5"
@@ -227,15 +274,17 @@ export default function Hero() {
             {stats.map((stat, idx) => (
               <motion.div
                 key={stat.label}
-                initial={
-                  shouldReduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: 8 }
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={
+                  introReady
+                    ? { opacity: 1, y: 0 }
+                    : shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 8 }
                 }
-                animate={{ opacity: 1, y: 0 }}
                 transition={{
                   duration: shouldReduceMotion ? 0.2 : 0.5,
-                  delay: shouldReduceMotion ? 0 : 0.86 + idx * 0.06,
+                  delay: d(0.7 + idx * 0.06),
                   ease: LUXURY_EASE,
                 }}
                 className={`flex flex-col text-center ${idx !== 0 ? "sm:pl-3" : ""}`}
@@ -251,18 +300,20 @@ export default function Hero() {
           </div>
         </motion.div>
 
-        {/* 7. Technology badges - Reveal sequentially with subtle fade + upward motion */}
+        {/* 7. Technology badges - CSS compositor marquee (zero JS frame overhead) */}
         <div className="flex flex-col gap-1 min-[360px]:gap-1.5 w-full overflow-hidden">
           <motion.span
-            initial={
-              shouldReduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0, y: 8 }
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={
+              introReady
+                ? { opacity: 1, y: 0 }
+                : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 8 }
             }
-            animate={{ opacity: 1, y: 0 }}
             transition={{
               duration: shouldReduceMotion ? 0.25 : 0.55,
-              delay: shouldReduceMotion ? 0 : 1.0,
+              delay: d(0.84),
               ease: LUXURY_EASE,
             }}
             className="text-[11px] min-[360px]:text-xs min-[400px]:text-[13px] sm:text-sm font-medium text-zinc-700 font-sans"
@@ -270,56 +321,45 @@ export default function Hero() {
             Technologies I work with
           </motion.span>
           <motion.div
-            initial={
-              shouldReduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0, y: 10 }
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={
+              introReady
+                ? { opacity: 1, y: 0 }
+                : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 10 }
             }
-            animate={{ opacity: 1, y: 0 }}
             transition={{
               duration: shouldReduceMotion ? 0.3 : 0.6,
-              delay: shouldReduceMotion ? 0 : 1.08,
+              delay: d(0.92),
               ease: LUXURY_EASE,
             }}
             className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)] py-0.5 min-[360px]:py-1"
           >
-            <motion.div
-              className="flex items-center gap-2.5 sm:gap-3 w-max"
-              animate={shouldReduceMotion ? undefined : { x: ["0%", "-50%"] }}
-              transition={{
-                ease: "linear",
-                duration: 40,
-                repeat: Infinity,
+            <div
+              className="flex items-center gap-2.5 sm:gap-3 w-max animate-marquee-hero"
+              style={{
+                animationPlayState:
+                  shouldReduceMotion || !isInView || !introReady
+                    ? "paused"
+                    : "running",
               }}
             >
-              {[...technologies, ...technologies].map((tech, idx) => {
+              {MARQUEE_TECHNOLOGIES.map((tech, idx) => {
                 const Icon = tech.icon;
                 return (
-                  <motion.div
+                  <div
                     key={`${tech.name}-${idx}`}
-                    initial={
-                      shouldReduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, y: 6 }
-                    }
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.45,
-                      delay: shouldReduceMotion
-                        ? 0
-                        : 1.12 + Math.min(idx, 8) * 0.03,
-                      ease: LUXURY_EASE,
-                    }}
-                    className="glass-pill px-2.5 min-[360px]:px-3 py-0.5 min-[360px]:py-1 sm:px-3.5 sm:py-2 rounded-full flex items-center gap-1.5 sm:gap-2 cursor-pointer shadow-sm hover:shadow-md transition-all shrink-0 select-none"
+                    className="glass-pill px-2.5 min-[360px]:px-3 py-0.5 min-[360px]:py-1 sm:px-3.5 sm:py-2 rounded-full flex items-center gap-1.5 sm:gap-2 cursor-pointer shadow-sm hover:shadow-md transition-shadow shrink-0 select-none"
                   >
                     <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <span className="text-[11px] min-[360px]:text-xs min-[400px]:text-[13px] sm:text-sm font-semibold text-zinc-800 font-sans">
                       {tech.name}
                     </span>
-                  </motion.div>
+                  </div>
                 );
               })}
-            </motion.div>
+            </div>
           </motion.div>
         </div>
       </div>
@@ -332,11 +372,17 @@ export default function Hero() {
               ? { opacity: 0 }
               : { opacity: 0, y: 10, rotate: -16 }
           }
-          animate={{ opacity: 1, y: 0, rotate: -18 }}
+          animate={
+            introReady
+              ? { opacity: 1, y: 0, rotate: -18 }
+              : shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 10, rotate: -16 }
+          }
           transition={{
             duration: shouldReduceMotion ? 0.3 : 0.75,
             ease: LUXURY_EASE,
-            delay: shouldReduceMotion ? 0 : 0.85,
+            delay: d(0.7),
           }}
           className="flex flex-col items-start leading-[1.12] min-[360px]:leading-[1.16] min-[400px]:leading-[1.2] sm:leading-[1.0] tracking-wide text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.85)] font-script text-[18px] min-[360px]:text-[20px] min-[400px]:text-[22px] min-[480px]:text-[25px] sm:text-2xl md:text-2xl lg:text-[26px] xl:text-[30px] font-bold"
           style={{ fontFamily: "'Caveat', cursive" }}
@@ -363,10 +409,14 @@ export default function Hero() {
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                   initial={{ pathLength: shouldReduceMotion ? 1 : 0 }}
-                  animate={{ pathLength: 1 }}
+                  animate={
+                    introReady
+                      ? { pathLength: 1 }
+                      : { pathLength: shouldReduceMotion ? 1 : 0 }
+                  }
                   transition={{
                     duration: shouldReduceMotion ? 0 : 0.85,
-                    delay: shouldReduceMotion ? 0 : 1.15,
+                    delay: d(1.0),
                     ease: LUXURY_EASE,
                   }}
                 />
@@ -378,10 +428,14 @@ export default function Hero() {
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                   initial={{ pathLength: shouldReduceMotion ? 1 : 0 }}
-                  animate={{ pathLength: 1 }}
+                  animate={
+                    introReady
+                      ? { pathLength: 1 }
+                      : { pathLength: shouldReduceMotion ? 1 : 0 }
+                  }
                   transition={{
                     duration: shouldReduceMotion ? 0 : 0.85,
-                    delay: shouldReduceMotion ? 0 : 1.28,
+                    delay: d(1.13),
                     ease: LUXURY_EASE,
                   }}
                 />

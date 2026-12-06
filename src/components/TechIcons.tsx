@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useId } from "react";
 
 export function FlutterIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -24,25 +26,28 @@ export function ReactIcon({ className = "w-4 h-4" }: { className?: string }) {
 }
 
 export function PythonIcon({ className = "w-4 h-4" }: { className?: string }) {
+  const uid = useId();
+  const blueId = `py-blue-${uid}`;
+  const yellowId = `py-yellow-${uid}`;
   return (
     <svg className={className} viewBox="0 0 24 24">
       <defs>
-        <linearGradient id="py-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={blueId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#387EB8" />
           <stop offset="100%" stopColor="#366994" />
         </linearGradient>
-        <linearGradient id="py-yellow" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={yellowId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#FFE873" />
           <stop offset="100%" stopColor="#FFD43B" />
         </linearGradient>
       </defs>
       <path
         d="M11.87 2c-5.46 0-5.11 2.37-5.11 2.37l.01 2.46h5.21v.74H4.55S2 7.27 2 12.76c0 5.48 2.23 5.3 2.23 5.3h1.33v-1.87s-.07-2.23 2.2-2.23h5.18s2.13.04 2.13-2.13V4.13S15.65 2 11.87 2zm-1.48 1.48c.45 0 .81.36.81.81 0 .45-.36.81-.81.81-.45 0-.81-.36-.81-.81 0-.45.36-.81.81-.81z"
-        fill="url(#py-blue)"
+        fill={`url(#${blueId})`}
       />
       <path
         d="M12.13 22c5.46 0 5.11-2.37 5.11-2.37l-.01-2.46h-5.21v-.74h7.43S22 16.73 22 11.24c0-5.48-2.23-5.3-2.23-5.3h-1.33v1.87s.07 2.23-2.2 2.23H11.06s-2.13-.04-2.13 2.13v10.7S8.35 22 12.13 22zm1.48-1.48c-.45 0-.81-.36-.81-.81 0-.45.36-.81.81-.81.45 0 .81.36.81.81 0 .45-.36.81-.81.81z"
-        fill="url(#py-yellow)"
+        fill={`url(#${yellowId})`}
       />
     </svg>
   );
@@ -219,17 +224,19 @@ export function MysqlIcon({ className = "w-4 h-4" }: { className?: string }) {
 }
 
 export function NextJsIcon({ className = "w-4 h-4" }: { className?: string }) {
+  const uid = useId();
+  const gradId = `next_white_grad_${uid}`;
   return (
     <svg className={className} viewBox="0 0 180 180" fill="none">
       <circle cx="90" cy="90" r="90" fill="#000000" />
       <path
         d="M149.508 157.086L69.1417 54H54V125.922H66.0827V69.3789L139.992 164.445C143.342 162.204 146.527 159.736 149.508 157.086Z"
-        fill="url(#next_white_grad)"
+        fill={`url(#${gradId})`}
       />
       <rect x="114.918" y="54" width="12.0819" height="71.922" fill="#FFFFFF" />
       <defs>
         <linearGradient
-          id="next_white_grad"
+          id={gradId}
           x1="109"
           y1="116.5"
           x2="144.5"

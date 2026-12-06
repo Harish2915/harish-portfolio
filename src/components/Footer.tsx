@@ -1,15 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
 import logo1 from "../../public/logo/logo1.png";
+import footerBg from "../../public/footer.png";
 import { ArrowUp } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { navigateToSection } from "@/utils/navigation";
+import { useSectionEntrance } from "@/context/AnimationContext";
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-// Social Icons SVGs matching reference styling
 function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -46,70 +47,6 @@ function PhoneIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-function TwitterBirdIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z" />
-    </svg>
-  );
-}
-
-function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
-}
-
-// Hand-drawn Mountain Sketch SVG matching the reference design
-function MountainSketch({ className = "w-16 h-8 sm:w-20 sm:h-9" }: { className?: string }) {
-  return (
-    <svg
-      className={`${className} stroke-current select-none`}
-      viewBox="0 0 100 42"
-      fill="none"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {/* Center Main Peak */}
-      <path d="M26 34 L50 8 L74 34" />
-      <path d="M50 8 L48 24 L52 34" strokeWidth="1.2" />
-      {/* Center Peak Rock Crevices */}
-      <path d="M46 16 L42 20 M47 22 L43 25 M53 15 L57 19 M52 21 L57 25 M51 27 L55 30" strokeWidth="1" />
-
-      {/* Left Peak */}
-      <path d="M10 34 L28 18 L40 26" />
-      <path d="M28 18 L31 24 M24 25 L27 29" strokeWidth="1" />
-
-      {/* Right Peak */}
-      <path d="M66 26 L78 19 L92 34" />
-      <path d="M78 19 L76 25 M82 23 L85 27" strokeWidth="1" />
-    </svg>
-  );
-}
-
-const NAV_LINKS = [
-  { name: "Home", href: "/home", id: "home" },
-  { name: "About", href: "/about", id: "about" },
-  { name: "Projects", href: "/projects", id: "projects" },
-  { name: "Skills", href: "/skills", id: "skills" },
-  { name: "Experience", href: "/experience", id: "experience" },
-  { name: "Education", href: "/education", id: "education" },
-  { name: "Contact", href: "/contact", id: "contact" },
-];
-
 const SOCIAL_LINKS = [
   {
     name: "GitHub",
@@ -137,26 +74,33 @@ const SOCIAL_LINKS = [
   },
 ];
 
-
 export default function Footer() {
   const shouldReduceMotion = useReducedMotion();
+  const footerRef = useRef<HTMLElement>(null);
+  const hasEntered = useSectionEntrance("footer", footerRef);
 
   const handleScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    window.history.pushState(null, "", "/home");
+    navigateToSection("home", "/home");
   };
 
-  const handleNav = (id: string, href: string) => {
-    navigateToSection(id, href);
-  };
+  const d = (offset: number) => (shouldReduceMotion || !hasEntered ? 0 : offset);
 
   return (
     <footer
-      className="relative w-full overflow-hidden font-sans bg-[#faf7f2] bg-cover bg-center sm:bg-[center_bottom] bg-no-repeat py-12 sm:py-14 md:py-16 px-4 sm:px-8 md:px-12 select-none"
-      style={{
-        backgroundImage: "url('/footer.png')",
-      }}
+      ref={footerRef}
+      className="relative w-full overflow-hidden font-sans bg-[#faf7f2] py-12 sm:py-14 md:py-16 px-4 sm:px-8 md:px-12 select-none"
     >
+      {/* Optimized lazy-loaded footer background image replacing eager 1.57MB CSS url */}
+      <Image
+        src={footerBg}
+        alt=""
+        fill
+        sizes="100vw"
+        quality={85}
+        className="object-cover object-center sm:object-bottom pointer-events-none select-none"
+        aria-hidden="true"
+      />
+
       {/* Subtle soft cream radial glow in the center to maintain pristine text contrast */}
       <div
         className="absolute inset-0 pointer-events-none select-none"
@@ -167,13 +111,17 @@ export default function Footer() {
       />
 
       <div className="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center">
-
         {/* 1. CENTERED LOGO: logo1.png */}
         <motion.div
           initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45, ease: LUXURY_EASE }}
+          animate={
+            hasEntered
+              ? { opacity: 1, y: 0 }
+              : shouldReduceMotion
+              ? { opacity: 0 }
+              : { opacity: 0, y: 10 }
+          }
+          transition={{ duration: shouldReduceMotion ? 0.2 : 0.45, ease: LUXURY_EASE }}
           className="flex items-center justify-center mb-2.5 sm:mb-3"
         >
           <button
@@ -185,30 +133,48 @@ export default function Footer() {
             <Image
               src={logo1}
               alt="Harish Logo"
+              loading="eager"
               className="h-10 sm:h-12 md:h-14 w-auto object-contain"
-              priority
             />
           </button>
         </motion.div>
 
-        {/* 2. TAGLINE: “Turning ideas into real-world digital solutions.” */}
+        {/* 2. TAGLINE */}
         <motion.p
           initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45, delay: 0.05, ease: LUXURY_EASE }}
+          animate={
+            hasEntered
+              ? { opacity: 1, y: 0 }
+              : shouldReduceMotion
+              ? { opacity: 0 }
+              : { opacity: 0, y: 8 }
+          }
+          transition={{
+            duration: shouldReduceMotion ? 0.2 : 0.45,
+            delay: d(0.05),
+            ease: LUXURY_EASE,
+          }}
           className="text-sm sm:text-base md:text-[17px] font-medium text-[#12221b] text-center font-sans tracking-tight leading-snug px-4 mb-4 sm:mb-5 max-w-xl"
         >
           Turning ideas into{" "}
           <span className="text-[#ea580c] font-semibold">real-world</span> digital solutions.
         </motion.p>
 
-        {/* 3. CIRCULAR SOCIAL LINKS: GitHub, LinkedIn, Email, Twitter/X, Instagram */}
+        {/* 3. CIRCULAR SOCIAL LINKS */}
         <motion.div
           initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45, delay: 0.1, ease: LUXURY_EASE }}
+          animate={
+            hasEntered
+              ? { opacity: 1, y: 0 }
+              : shouldReduceMotion
+              ? { opacity: 0 }
+              : { opacity: 0, y: 8 }
+          }
+          transition={{
+            duration: shouldReduceMotion ? 0.2 : 0.45,
+            delay: d(0.1),
+            ease: LUXURY_EASE,
+          }}
           className="flex items-center justify-center gap-2.5 sm:gap-3.5 pb-8 sm:pb-16 md:pb-15 mb-2 sm:mb-3 flex-wrap"
         >
           {SOCIAL_LINKS.map((item) => {
@@ -218,7 +184,9 @@ export default function Footer() {
                 key={item.name}
                 href={item.href}
                 target={item.href.startsWith("http") ? "_blank" : undefined}
-                rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                rel={
+                  item.href.startsWith("http") ? "noopener noreferrer" : undefined
+                }
                 aria-label={item.ariaLabel}
                 className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#f4efe8]/90 hover:bg-white border border-zinc-300/90 hover:border-zinc-400 shadow-[0_4px_14px_rgba(0,0,0,0.09),0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.14)] flex items-center justify-center text-[#163327] hover:text-[#ea580c] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
               >
@@ -228,22 +196,33 @@ export default function Footer() {
           })}
         </motion.div>
 
-        {/* 6. BOTTOM INFORMATION ROW */}
+        {/* 4. BOTTOM INFORMATION ROW */}
         <motion.div
           initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45, delay: 0.25, ease: LUXURY_EASE }}
+          animate={
+            hasEntered
+              ? { opacity: 1, y: 0 }
+              : shouldReduceMotion
+              ? { opacity: 0 }
+              : { opacity: 0, y: 8 }
+          }
+          transition={{
+            duration: shouldReduceMotion ? 0.2 : 0.45,
+            delay: d(0.25),
+            ease: LUXURY_EASE,
+          }}
           className="w-full flex flex-row items-center justify-between gap-3 sm:gap-4 md:gap-6 text-center md:text-left"
         >
           {/* Left: Copyright */}
           <div className="order-1 flex items-center justify-start translate-x-0 translate-y-0 md:-translate-x-14 lg:-translate-x-20 xl:-translate-x-24 md:translate-y-5 md:self-end">
             <div className="inline-flex items-center px-3 sm:px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-zinc-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.06)] text-[11px] sm:text-xs md:text-[13px] text-zinc-800 font-sans font-medium tracking-tight whitespace-nowrap">
-              © 2026 <span className="font-bold text-[#163327] ml-1 mr-0.5">Harish.</span> All rights reserved.
+              © 2026{" "}
+              <span className="font-bold text-[#163327] ml-1 mr-0.5">Harish.</span>{" "}
+              All rights reserved.
             </div>
           </div>
 
-          {/* Center: Hand-drawn Mountain Illustration & Tagline */}
+          {/* Center: Tagline */}
           <div className="hidden md:flex order-2 flex-col items-center justify-center select-none pt-0 md:pt-8 md:-translate-x-16 lg:-translate-x-20 xl:-translate-x-24">
             <div className="hidden md:block w-16 h-8 sm:w-20 sm:h-9 text-[#163327]" />
             <div className="text-center font-sans leading-tight mt-0 md:mt-3">
@@ -268,7 +247,6 @@ export default function Footer() {
             </button>
           </div>
         </motion.div>
-
       </div>
     </footer>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import emailjs from "@emailjs/browser";
 import {
@@ -11,11 +11,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
-  ArrowUpRight,
-  ChevronUp,
-  Copy,
-  Check,
 } from "lucide-react";
+import { useSectionEntrance } from "@/context/AnimationContext";
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -33,6 +30,8 @@ interface FormData {
 
 export default function Contact() {
   const shouldReduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const hasEntered = useSectionEntrance("contact", sectionRef);
 
   const [formData, setFormData] = useState<FormData>({
     name: "",
@@ -40,22 +39,10 @@ export default function Contact() {
     message: "",
   });
 
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [copiedEmail, setCopiedEmail] = useState(false);
-
-  const contactEmail = "harish29012004@gmail.com";
-
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText("harish29012004@gmail.com");
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2000);
-  };
-
-  const handleScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    window.history.pushState(null, "", "/home");
-  };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -81,7 +68,6 @@ export default function Contact() {
       return;
     }
 
-    // Basic email format check
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(trimmedEmail)) {
       setStatus("error");
@@ -99,8 +85,6 @@ export default function Contact() {
     };
 
     try {
-      // Flow requirement:
-      // 1. Send the message to the client using: SERVICE_ID + CLIENT_ID + PUBLIC_KEY
       const clientPromise = emailjs.send(
         EMAILJS_SERVICE_ID,
         EMAILJS_CLIENT_TEMPLATE_ID,
@@ -110,7 +94,6 @@ export default function Contact() {
         }
       );
 
-      // 2. Send the same message to the portfolio owner using: SERVICE_ID + OWNER_ID + PUBLIC_KEY
       const ownerPromise = emailjs.send(
         EMAILJS_SERVICE_ID,
         EMAILJS_OWNER_TEMPLATE_ID,
@@ -121,27 +104,35 @@ export default function Contact() {
       );
 
       const results = await Promise.allSettled([clientPromise, ownerPromise]);
-
       const isAnySuccessful = results.some((res) => res.status === "fulfilled");
 
       if (isAnySuccessful) {
         setStatus("success");
         setFormData({ name: "", email: "", message: "" });
       } else {
-        const firstError = results.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined;
+        const firstError = results.find(
+          (r) => r.status === "rejected"
+        ) as PromiseRejectedResult | undefined;
         console.error("EmailJS Error:", firstError?.reason);
         setStatus("error");
-        setErrorMessage("Something went wrong while delivering your message. Please try again.");
+        setErrorMessage(
+          "Something went wrong while delivering your message. Please try again."
+        );
       }
     } catch (err) {
       console.error("Submission Exception:", err);
       setStatus("error");
-      setErrorMessage("Network error encountered. Please check your connection and retry.");
+      setErrorMessage(
+        "Network error encountered. Please check your connection and retry."
+      );
     }
   };
 
+  const d = (offset: number) => (shouldReduceMotion || !hasEntered ? 0 : offset);
+
   return (
     <section
+      ref={sectionRef}
       id="contact"
       className="relative w-full bg-[#fafaf9] pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-12 lg:pb-28 px-3.5 sm:px-8 md:px-12 lg:px-16 xl:px-20 scroll-mt-20 border-t border-zinc-200/60 overflow-hidden"
     >
@@ -151,17 +142,21 @@ export default function Contact() {
       {/* Main Container */}
       <div className="relative z-10 w-full max-w-[1440px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-14 xl:gap-16 items-start">
-
-          {/* LEFT COLUMN: Visually Anchored Editorial Introduction & Info Cards */}
+          {/* LEFT COLUMN: Visually Anchored Editorial Introduction */}
           <div className="lg:col-span-5 flex flex-col items-start justify-start lg:sticky lg:top-[100px] self-start">
             {/* Eyebrow badge */}
             <motion.div
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 10 }
+              }
               transition={{
                 duration: shouldReduceMotion ? 0.25 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.1,
+                delay: d(0.1),
                 ease: LUXURY_EASE,
               }}
               className="flex items-center gap-1.5 sm:gap-2 mb-2 sm:mb-2.5"
@@ -177,11 +172,16 @@ export default function Contact() {
               <span className="block overflow-hidden">
                 <motion.span
                   initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  animate={
+                    hasEntered
+                      ? { opacity: 1, y: 0 }
+                      : shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 12 }
+                  }
                   transition={{
                     duration: shouldReduceMotion ? 0.25 : 0.55,
-                    delay: shouldReduceMotion ? 0 : 0.2,
+                    delay: d(0.2),
                     ease: LUXURY_EASE,
                   }}
                   className="block"
@@ -192,11 +192,16 @@ export default function Contact() {
               <span className="block overflow-hidden">
                 <motion.span
                   initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  animate={
+                    hasEntered
+                      ? { opacity: 1, y: 0 }
+                      : shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 12 }
+                  }
                   transition={{
                     duration: shouldReduceMotion ? 0.25 : 0.55,
-                    delay: shouldReduceMotion ? 0 : 0.28,
+                    delay: d(0.28),
                     ease: LUXURY_EASE,
                   }}
                   className="block text-[#ea580c]"
@@ -209,30 +214,38 @@ export default function Contact() {
             {/* Supporting Editorial Description */}
             <motion.p
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 10 }
+              }
               transition={{
                 duration: shouldReduceMotion ? 0.25 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.34,
+                delay: d(0.34),
                 ease: LUXURY_EASE,
               }}
               className="text-sm sm:text-base text-zinc-600 leading-relaxed font-sans max-w-lg mb-6 sm:mb-8"
             >
               Have an innovative concept to bring to life, a high-impact engineering role, or a potential collaboration? Send a note and let&apos;s start the conversation.
             </motion.p>
-
-
           </div>
 
           {/* RIGHT COLUMN: Luxury Editorial Contact Form Card */}
           <div className="lg:col-span-7 w-full">
             <motion.div
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 16 }
+              }
               transition={{
                 duration: shouldReduceMotion ? 0.3 : 0.6,
-                delay: shouldReduceMotion ? 0 : 0.25,
+                delay: d(0.25),
                 ease: LUXURY_EASE,
               }}
               className="relative bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl border border-zinc-200/90 shadow-[0_2px_4px_rgba(0,0,0,0.02),0_16px_40px_rgba(0,0,0,0.06)] p-5 sm:p-8 lg:p-10 overflow-hidden"
@@ -261,7 +274,7 @@ export default function Contact() {
                 <motion.div
                   initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.4, ease: LUXURY_EASE }}
+                  transition={{ duration: shouldReduceMotion ? 0.2 : 0.4, ease: LUXURY_EASE }}
                   className="py-8 sm:py-12 flex flex-col items-center text-center px-4"
                 >
                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-100/90 border border-emerald-300 text-emerald-700 flex items-center justify-center mb-4 shadow-sm">
@@ -282,12 +295,10 @@ export default function Contact() {
                   </button>
                 </motion.div>
               ) : (
-                /* Contact Form */
                 <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
-                  {/* Error Notification Banner */}
                   {status === "error" && errorMessage && (
                     <motion.div
-                      initial={{ opacity: 0, y: -6 }}
+                      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="p-3.5 rounded-xl bg-red-50/90 border border-red-200 text-red-700 flex items-center gap-2.5 text-xs sm:text-sm font-sans"
                     >
@@ -382,13 +393,18 @@ export default function Contact() {
                     <motion.button
                       type="submit"
                       disabled={status === "submitting"}
-                      whileHover={status === "submitting" ? undefined : { scale: 1.02, y: -2 }}
+                      whileHover={
+                        status === "submitting" || shouldReduceMotion
+                          ? undefined
+                          : { scale: 1.02, y: -2 }
+                      }
                       whileTap={status === "submitting" ? undefined : { scale: 0.98 }}
                       transition={{ duration: 0.2, ease: "easeOut" }}
-                      className={`w-full sm:w-auto inline-flex items-center justify-center px-6 sm:px-7 py-3 rounded-full text-xs sm:text-sm font-semibold text-white transition-all duration-300 ease-out font-sans cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.04),0_6px_18px_rgba(234,88,12,0.22)] hover:shadow-[0_3px_6px_rgba(0,0,0,0.05),0_12px_24px_rgba(234,88,12,0.30)] ${status === "submitting"
-                        ? "bg-zinc-400 cursor-not-allowed"
-                        : "bg-gradient-to-r from-[#ff6a00] to-[#ea580c] border border-orange-400/40 hover:border-orange-300/60"
-                        }`}
+                      className={`w-full sm:w-auto inline-flex items-center justify-center px-6 sm:px-7 py-3 rounded-full text-xs sm:text-sm font-semibold text-white transition-all duration-300 ease-out font-sans cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.04),0_6px_18px_rgba(234,88,12,0.22)] hover:shadow-[0_3px_6px_rgba(0,0,0,0.05),0_12px_24px_rgba(234,88,12,0.30)] ${
+                        status === "submitting"
+                          ? "bg-zinc-400 cursor-not-allowed"
+                          : "bg-gradient-to-r from-[#ff6a00] to-[#ea580c] border border-orange-400/40 hover:border-orange-300/60"
+                      }`}
                     >
                       {status === "submitting" ? (
                         <>

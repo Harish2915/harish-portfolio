@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { GraduationCap, Calendar, Building2, Sparkles, BookOpen } from "lucide-react";
+import { Calendar, Building2, Sparkles, BookOpen } from "lucide-react";
+import { useSectionEntrance } from "@/context/AnimationContext";
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -59,9 +60,14 @@ const EDUCATION_DATA: EducationItem[] = [
 
 export default function Education() {
   const shouldReduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const hasEntered = useSectionEntrance("education", sectionRef);
+
+  const d = (offset: number) => (shouldReduceMotion || !hasEntered ? 0 : offset);
 
   return (
     <section
+      ref={sectionRef}
       id="education"
       className="relative w-full bg-[#fafaf9] pt-10 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-28 px-3.5 sm:px-8 md:px-12 lg:px-16 xl:px-20 scroll-mt-20"
     >
@@ -76,11 +82,16 @@ export default function Education() {
             {/* Eyebrow badge */}
             <motion.div
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 10 }
+              }
               transition={{
                 duration: shouldReduceMotion ? 0.25 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.1,
+                delay: d(0.1),
                 ease: LUXURY_EASE,
               }}
               className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2"
@@ -96,11 +107,16 @@ export default function Education() {
               <span className="block overflow-hidden">
                 <motion.span
                   initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  animate={
+                    hasEntered
+                      ? { opacity: 1, y: 0 }
+                      : shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 12 }
+                  }
                   transition={{
                     duration: shouldReduceMotion ? 0.25 : 0.55,
-                    delay: shouldReduceMotion ? 0 : 0.2,
+                    delay: d(0.2),
                     ease: LUXURY_EASE,
                   }}
                   className="block"
@@ -111,11 +127,16 @@ export default function Education() {
               <span className="block overflow-hidden">
                 <motion.span
                   initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  animate={
+                    hasEntered
+                      ? { opacity: 1, y: 0 }
+                      : shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 12 }
+                  }
                   transition={{
                     duration: shouldReduceMotion ? 0.25 : 0.55,
-                    delay: shouldReduceMotion ? 0 : 0.28,
+                    delay: d(0.28),
                     ease: LUXURY_EASE,
                   }}
                   className="block"
@@ -128,11 +149,16 @@ export default function Education() {
             {/* Short Supporting Text */}
             <motion.p
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 10 }
+              }
               transition={{
                 duration: shouldReduceMotion ? 0.25 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.36,
+                delay: d(0.36),
                 ease: LUXURY_EASE,
               }}
               className="text-xs sm:text-[15px] text-zinc-600 font-sans leading-relaxed mb-4 sm:mb-6 max-w-sm text-justify"
@@ -143,11 +169,16 @@ export default function Education() {
             {/* Chronological Pathway Tracker Pill */}
             <motion.div
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 8 }
+              }
               transition={{
-                duration: 0.4,
-                delay: shouldReduceMotion ? 0 : 0.42,
+                duration: shouldReduceMotion ? 0.25 : 0.4,
+                delay: d(0.42),
                 ease: LUXURY_EASE,
               }}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-zinc-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03),0_4px_12px_rgba(0,0,0,0.04)] text-zinc-700 text-[11px] sm:text-xs font-mono font-medium select-none mb-3"
@@ -162,11 +193,16 @@ export default function Education() {
             {/* Highlighted Degree Capsule */}
             <motion.div
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 8 }
+              }
               transition={{
-                duration: 0.4,
-                delay: shouldReduceMotion ? 0 : 0.48,
+                duration: shouldReduceMotion ? 0.25 : 0.4,
+                delay: d(0.48),
                 ease: LUXURY_EASE,
               }}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-orange-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.03),0_4px_12px_rgba(234,88,12,0.08)] text-zinc-800 text-[11px] sm:text-xs font-semibold select-none"
@@ -179,7 +215,7 @@ export default function Education() {
           {/* RIGHT COLUMN: Editorial Education Timeline */}
           <div className="lg:col-span-8 xl:col-span-8.5 w-full">
             <div className="relative">
-              {/* Continuous vertical connector line running down through the center of all markers */}
+              {/* Continuous vertical connector line */}
               <div
                 className="absolute left-[10px] sm:left-[12px] top-6 bottom-6 w-[2px] -translate-x-1/2 bg-gradient-to-b from-[#ea580c] via-zinc-200 to-zinc-200/40 pointer-events-none"
                 aria-hidden="true"
@@ -191,41 +227,51 @@ export default function Education() {
                     <motion.div
                       key={item.id}
                       initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.15 }}
+                      animate={
+                        hasEntered
+                          ? { opacity: 1, y: 0 }
+                          : shouldReduceMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, y: 16 }
+                      }
                       transition={{
                         duration: shouldReduceMotion ? 0.25 : 0.5,
-                        delay: shouldReduceMotion ? 0 : 0.15 * idx,
+                        delay: d(0.15 * idx),
                         ease: LUXURY_EASE,
                       }}
-                      style={{
-                        "--stack-top": `${78 + idx * 24}px`,
-                        "--stack-z": `${10 + idx}`,
-                      } as React.CSSProperties}
+                      style={
+                        {
+                          "--stack-top": `${78 + idx * 24}px`,
+                          "--stack-z": `${10 + idx}`,
+                        } as React.CSSProperties
+                      }
                       className="sticky top-[var(--stack-top)] z-[var(--stack-z)] md:relative md:top-auto md:z-auto group flex items-start gap-3 sm:gap-4 md:gap-5"
                     >
-                      {/* Circular Timeline Indicator Marker - Centered directly on the line */}
+                      {/* Circular Timeline Indicator Marker */}
                       <div className="w-5 sm:w-6 shrink-0 flex items-center justify-center pt-6">
                         <div
-                          className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white flex items-center justify-center z-10 transition-transform duration-300 group-hover:scale-110 ${item.isHighest
-                            ? "border-2 border-[#ea580c] shadow-[0_0_0_3px_rgba(234,88,12,0.20)]"
-                            : "border-2 border-[#163327] shadow-[0_0_0_3px_rgba(22,51,39,0.12)]"
-                            }`}
+                          className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white flex items-center justify-center z-10 transition-transform duration-300 group-hover:scale-110 ${
+                            item.isHighest
+                              ? "border-2 border-[#ea580c] shadow-[0_0_0_3px_rgba(234,88,12,0.20)]"
+                              : "border-2 border-[#163327] shadow-[0_0_0_3px_rgba(22,51,39,0.12)]"
+                          }`}
                           aria-hidden="true"
                         >
                           <span
-                            className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${item.isHighest ? "bg-[#ea580c]" : "bg-[#163327]"
-                              }`}
+                            className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${
+                              item.isHighest ? "bg-[#ea580c]" : "bg-[#163327]"
+                            }`}
                           />
                         </div>
                       </div>
 
                       {/* Editorial Education Card Panel */}
                       <div
-                        className={`flex-1 min-w-0 rounded-[22px] sm:rounded-[26px] bg-white p-5 sm:p-7 md:p-8 transition-all duration-300 ease-out hover:-translate-y-0.5 ${item.isHighest
-                          ? "border-2 border-orange-500/30 hover:border-orange-500/50 shadow-[0_-4px_24px_rgba(234,88,12,0.06),0_12px_36px_rgba(0,0,0,0.07)] md:shadow-[0_2px_8px_rgba(234,88,12,0.05),0_12px_32px_rgba(0,0,0,0.05)] hover:shadow-[0_6px_20px_rgba(234,88,12,0.10),0_20px_45px_rgba(0,0,0,0.08)] ring-1 ring-orange-500/10"
-                          : "border border-zinc-200/80 hover:border-zinc-300 shadow-[0_-4px_24px_rgba(0,0,0,0.05),0_10px_32px_rgba(0,0,0,0.06)] md:shadow-[0_1px_3px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.04),0_18px_40px_rgba(0,0,0,0.07)]"
-                          }`}
+                        className={`flex-1 min-w-0 rounded-[22px] sm:rounded-[26px] bg-white p-5 sm:p-7 md:p-8 transition-all duration-300 ease-out hover:-translate-y-0.5 ${
+                          item.isHighest
+                            ? "border-2 border-orange-500/30 hover:border-orange-500/50 shadow-[0_-4px_24px_rgba(234,88,12,0.06),0_12px_36px_rgba(0,0,0,0.07)] md:shadow-[0_2px_8px_rgba(234,88,12,0.05),0_12px_32px_rgba(0,0,0,0.05)] hover:shadow-[0_6px_20px_rgba(234,88,12,0.10),0_20px_45px_rgba(0,0,0,0.08)] ring-1 ring-orange-500/10"
+                            : "border border-zinc-200/80 hover:border-zinc-300 shadow-[0_-4px_24px_rgba(0,0,0,0.05),0_10px_32px_rgba(0,0,0,0.06)] md:shadow-[0_1px_3px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.04),0_18px_40px_rgba(0,0,0,0.07)]"
+                        }`}
                       >
                         {/* Card Header: Metadata Row */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 mb-3 sm:mb-4">
@@ -236,10 +282,11 @@ export default function Education() {
                             <span className="text-zinc-300 font-sans">•</span>
                             {item.statusBadge && (
                               <span
-                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider ${item.isHighest
-                                  ? "text-[#ea580c] bg-orange-50 border border-orange-200/80"
-                                  : "text-zinc-600 bg-zinc-100 border border-zinc-200/80"
-                                  }`}
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider ${
+                                  item.isHighest
+                                    ? "text-[#ea580c] bg-orange-50 border border-orange-200/80"
+                                    : "text-zinc-600 bg-zinc-100 border border-zinc-200/80"
+                                }`}
                               >
                                 {item.statusBadge}
                               </span>
@@ -279,16 +326,19 @@ export default function Education() {
                         {/* Institution Name */}
                         <div className="flex items-center gap-2 mb-4 text-xs sm:text-[13px] text-zinc-600 font-sans">
                           <Building2 className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                          <span className="font-medium text-zinc-700">{item.institution}</span>
+                          <span className="font-medium text-zinc-700">
+                            {item.institution}
+                          </span>
                         </div>
 
                         {/* Score / Grade Value Section */}
                         <div className="pt-3 border-t border-zinc-100 flex items-center justify-end">
                           <div
-                            className={`inline-flex items-center px-3 py-1 rounded-full text-xs sm:text-sm font-mono font-bold ${item.isHighest
-                              ? "bg-orange-500/10 text-[#ea580c] border border-orange-500/30 shadow-[0_1px_4px_rgba(234,88,12,0.15)]"
-                              : "bg-zinc-100 text-zinc-800 border border-zinc-200/80"
-                              }`}
+                            className={`inline-flex items-center px-3 py-1 rounded-full text-xs sm:text-sm font-mono font-bold ${
+                              item.isHighest
+                                ? "bg-orange-500/10 text-[#ea580c] border border-orange-500/30 shadow-[0_1px_4px_rgba(234,88,12,0.15)]"
+                                : "bg-zinc-100 text-zinc-800 border border-zinc-200/80"
+                            }`}
                           >
                             <span>
                               {item.scoreLabel === "CGPA"

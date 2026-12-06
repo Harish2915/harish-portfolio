@@ -20,15 +20,7 @@
 @font-face {
   font-family: 'Plus Jakarta Sans';
   src: url('/fonts/plus_jakarta_sans_600.woff2') format('woff2');
-  font-weight: 400 500 600 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Permanent Marker';
-  src: url('/fonts/PermanentMarker-Regular.ttf') format('truetype');
-  font-weight: 400;
+  font-weight: 400 800;
   font-style: normal;
   font-display: swap;
 }
@@ -61,6 +53,15 @@
 
 html {
   scroll-behavior: smooth;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 body {
@@ -68,6 +69,8 @@ body {
   color: #171717;
   font-family: var(--font-sans);
   overflow-x: hidden;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
   margin: 0;
   padding: 0;
 }
@@ -120,10 +123,11 @@ body {
   height: 0 !important;
 }
 
-/* Lock scroll and prevent scrollbar during splash screen until intro completes */
+/* Lock scroll during splash screen; hidden scrollbars prevent any horizontal shift */
 html:not(.intro-skipped),
 html:not(.intro-skipped) body {
   overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
 /* Prevent any flash of splash screen on direct navigation if intro was already shown in session */
@@ -131,4 +135,50 @@ html.intro-skipped #splash-screen {
   display: none !important;
 }
 
+/* Pure GPU-compositor marquee animations (zero JS frame overhead) */
+@keyframes marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
 
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-hero {
+  animation: marquee-left 40s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-skills-left {
+  animation: marquee-left 28s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-skills-right {
+  animation: marquee-right 28s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee-hero,
+  .animate-marquee-skills-left,
+  .animate-marquee-skills-right {
+    animation: none !important;
+  }
+}

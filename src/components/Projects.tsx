@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, X, ExternalLink } from "lucide-react";
+import { useSectionEntrance } from "@/context/AnimationContext";
 
 function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -33,12 +35,6 @@ export interface ProjectItem {
   liveUrl?: string;
 }
 
-// 5 Real Projects mapped strictly as requested:
-// 1. Kadhambari -> /projects/kadhambari4
-// 2. Anvesha -> /projects/anvesha4
-// 3. Crime Rate Prediction -> /projects/crime-rate-prediction4
-// 4. Baby Name Finder -> /projects/baby-name-finder4
-// 5. Student Management System -> /projects/student-management4
 const PROJECTS: ProjectItem[] = [
   {
     id: "selavu",
@@ -124,7 +120,6 @@ const PROJECTS: ProjectItem[] = [
     duration: "2026",
 
     githubUrl: "https://github.com/Harish2915/anvesha.git",
-    // liveUrl: "https://...",
   },
   {
     id: "kadhambari",
@@ -167,7 +162,6 @@ const PROJECTS: ProjectItem[] = [
     duration: "2026",
 
     githubUrl: "https://github.com/Harish2915/kadhambari.git",
-    // liveUrl: "https://...",
   },
   {
     id: "crime-rate-prediction",
@@ -255,15 +249,18 @@ const RIGHT_ARC_NODES = [
 ];
 
 const SMALL_CIRCLE_SIZES = [
-  "w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] md:w-[45px] md:h-[45px] lg:w-[48px] lg:h-[48px]", // Circle 1 (Top-Right) - base size
-  "w-[42px] h-[42px] sm:w-[46px] sm:h-[46px] md:w-[49px] md:h-[49px] lg:w-[53px] lg:h-[53px]", // Circle 2 (Upper-Right) - slightly bigger
-  "w-[46px] h-[46px] sm:w-[50px] sm:h-[50px] md:w-[54px] md:h-[54px] lg:w-[58px] lg:h-[58px]", // Circle 3 (Center-Right) - slightly bigger
-  "w-[50px] h-[50px] sm:w-[54px] sm:h-[54px] md:w-[59px] md:h-[59px] lg:w-[63px] lg:h-[63px]", // Circle 4 (Lower-Right) - slightly bigger
-  "w-[54px] h-[54px] sm:w-[58px] sm:h-[58px] md:w-[64px] md:h-[64px] lg:w-[68px] lg:h-[68px]", // Circle 5 (Bottom-Right) - largest
+  "w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] md:w-[45px] md:h-[45px] lg:w-[48px] lg:h-[48px]",
+  "w-[42px] h-[42px] sm:w-[46px] sm:h-[46px] md:w-[49px] md:h-[49px] lg:w-[53px] lg:h-[53px]",
+  "w-[46px] h-[46px] sm:w-[50px] sm:h-[50px] md:w-[54px] md:h-[54px] lg:w-[58px] lg:h-[58px]",
+  "w-[50px] h-[50px] sm:w-[54px] sm:h-[54px] md:w-[59px] md:h-[59px] lg:w-[63px] lg:h-[63px]",
+  "w-[54px] h-[54px] sm:w-[58px] sm:h-[58px] md:w-[64px] md:h-[64px] lg:w-[68px] lg:h-[68px]",
 ];
 
 export default function Projects() {
   const shouldReduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const hasEntered = useSectionEntrance("projects", sectionRef);
+
   const [activeProject, setActiveProject] = useState(0);
 
   // Failure tracking for graceful fallbacks
@@ -277,10 +274,6 @@ export default function Projects() {
 
   const totalProjects = PROJECTS.length;
   const currentProject = PROJECTS[activeProject];
-
-  useEffect(() => {
-    setModalImageIndex(0);
-  }, [activeProject]);
 
   // Auto-cycle modal gallery images without arrows
   useEffect(() => {
@@ -297,34 +290,38 @@ export default function Projects() {
 
   // Lock background scroll and handle Escape key for modal
   useEffect(() => {
-    if (isModalOpen) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
+    if (!isModalOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
-          setIsModalOpen(false);
-        }
-      };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsModalOpen(false);
+      }
+    };
 
-      window.addEventListener("keydown", handleKeyDown);
-      return () => {
-        document.body.style.overflow = originalOverflow;
-        window.removeEventListener("keydown", handleKeyDown);
-      };
-    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isModalOpen]);
 
   const handleNext = () => {
     setActiveProject((prev) => (prev + 1) % totalProjects);
+    setModalImageIndex(0);
   };
 
   const handlePrev = () => {
     setActiveProject((prev) => (prev - 1 + totalProjects) % totalProjects);
+    setModalImageIndex(0);
   };
+
+  const d = (offset: number) => (shouldReduceMotion || !hasEntered ? 0 : offset);
 
   return (
     <section
+      ref={sectionRef}
       id="projects"
       className="relative w-full bg-[#fafaf9] pt-4 pb-12 sm:pt-6 sm:pb-14 lg:pt-8 lg:pb-16 px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 overflow-hidden scroll-mt-20"
     >
@@ -337,10 +334,16 @@ export default function Projects() {
         <div className="flex flex-col items-start mb-4 sm:mb-5 lg:mb-6">
           <motion.div
             initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            animate={
+              hasEntered
+                ? { opacity: 1, y: 0 }
+                : shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 10 }
+            }
             transition={{
               duration: shouldReduceMotion ? 0.25 : 0.5,
+              delay: d(0.06),
               ease: LUXURY_EASE,
             }}
             className="flex items-center gap-2 mb-1.5 sm:mb-2"
@@ -352,16 +355,52 @@ export default function Projects() {
           </motion.div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[44px] font-serif font-bold text-[#12221b] tracking-tight leading-[1.08]">
-            Selected Projects<span className="text-[#ea580c]">.</span>
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                animate={
+                  hasEntered
+                    ? { opacity: 1, y: 0 }
+                    : shouldReduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: 14 }
+                }
+                transition={{
+                  duration: shouldReduceMotion ? 0.25 : 0.55,
+                  delay: d(0.14),
+                  ease: LUXURY_EASE,
+                }}
+                className="block"
+              >
+                Selected Projects<span className="text-[#ea580c]">.</span>
+              </motion.span>
+            </span>
           </h2>
         </div>
 
         {/* Cohesive Composition with Large Circle + 5 Selectors on Left, Details on Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 xl:gap-8 items-center">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 sm:gap-4 md:gap-6 lg:gap-4 xl:gap-8 items-center">
           {/* LEFT / CENTER: Large Main Circle + 5 Small Circles Curving Along Right Flank */}
-          <div className="lg:col-span-7 xl:col-span-6 flex items-center justify-center lg:justify-start">
-            <div className="relative w-full max-w-[340px] sm:max-w-[420px] md:max-w-[460px] lg:max-w-[500px] xl:max-w-[530px] aspect-square flex items-center select-none">
-              {/* Very Large Main Project Circle showing current project's "4" image */}
+          <motion.div
+            initial={
+              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 14 }
+            }
+            animate={
+              hasEntered
+                ? { opacity: 1, scale: 1, y: 0 }
+                : shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.96, y: 14 }
+            }
+            transition={{
+              duration: shouldReduceMotion ? 0.25 : 0.6,
+              delay: d(0.18),
+              ease: LUXURY_EASE,
+            }}
+            className="sm:col-span-6 lg:col-span-7 xl:col-span-6 flex items-center justify-center sm:justify-start"
+          >
+            <div className="relative w-full max-w-[330px] sm:max-w-[340px] md:max-w-[440px] lg:max-w-[500px] xl:max-w-[530px] aspect-square flex items-center select-none">
+              {/* Very Large Main Project Circle showing current project's image */}
               <div
                 style={{
                   position: "absolute",
@@ -373,21 +412,23 @@ export default function Projects() {
                 }}
                 className="rounded-full bg-white border border-zinc-200/90 shadow-[0_24px_60px_-10px_rgba(0,0,0,0.14),0_10px_24px_-5px_rgba(0,0,0,0.08),0_0_1px_rgba(0,0,0,0.1)] overflow-hidden flex items-center justify-center z-10"
               >
-                <AnimatePresence mode="wait">
+                <AnimatePresence mode="wait" initial={false}>
                   {!failedLargeImages[currentProject.id] ? (
-                    /* Project Image Filling the Full Circle Edge-to-Edge */
                     <motion.div
                       key={`circle-${currentProject.id}`}
-                      initial={{ opacity: 0, scale: 0.96 }}
+                      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.98 }}
-                      transition={{ duration: 0.35, ease: LUXURY_EASE }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
+                      transition={{ duration: shouldReduceMotion ? 0.15 : 0.35, ease: LUXURY_EASE }}
                       className="w-full h-full relative group overflow-hidden select-none flex items-center justify-center bg-zinc-100"
                     >
-                      <img
+                      <Image
                         src={currentProject.circleImage}
                         alt={currentProject.title}
-                        className="w-full h-full object-cover object-center scale-[1.09] transition-transform duration-500"
+                        fill
+                        sizes="(max-width: 640px) 240px, (max-width: 1024px) 340px, 370px"
+                        quality={85}
+                        className="object-cover object-center scale-[1.09] transition-transform duration-500"
                         onError={() => {
                           setFailedLargeImages((prev) => ({
                             ...prev,
@@ -397,7 +438,6 @@ export default function Projects() {
                       />
                     </motion.div>
                   ) : (
-                    /* Clean Image Skeleton Placeholder (When image is not available or still loading) */
                     <motion.div
                       key={`skeleton-${currentProject.id}`}
                       initial={{ opacity: 0, scale: 0.95 }}
@@ -424,7 +464,6 @@ export default function Projects() {
               </div>
 
               {/* 5 Small Circular Project Selectors Curving Along the Right Side */}
-              {/* Displaying each project's image without number labels */}
               {PROJECTS.map((proj, idx) => {
                 const isActive = activeProject === idx;
                 const pos = RIGHT_ARC_NODES[idx];
@@ -432,8 +471,21 @@ export default function Projects() {
                 const hasImage = !failedSmallImages[proj.id];
 
                 return (
-                  <div
+                  <motion.div
                     key={proj.id}
+                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                    animate={
+                      hasEntered
+                        ? { opacity: 1, scale: 1 }
+                        : shouldReduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.85 }
+                    }
+                    transition={{
+                      duration: shouldReduceMotion ? 0.2 : 0.45,
+                      delay: d(0.24 + idx * 0.05),
+                      ease: LUXURY_EASE,
+                    }}
                     style={{
                       position: "absolute",
                       left: pos.left,
@@ -448,26 +500,29 @@ export default function Projects() {
                         setActiveProject(idx);
                         setModalImageIndex(0);
                       }}
-                      whileHover={{ scale: 1.04 }}
+                      whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
                       whileTap={{ scale: 0.98 }}
                       transition={{ duration: 0.25, ease: LUXURY_EASE }}
                       style={{
                         transformOrigin: "center center",
-                        willChange: "transform",
                       }}
-                      className={`${sizeClass} rounded-full overflow-hidden flex items-center justify-center cursor-pointer p-0.5 origin-center transition-[border-color,box-shadow] duration-200 ${isActive
-                        ? "bg-white border-2 border-[#ea580c] shadow-[0_0_0_3px_rgba(234,88,12,0.22),0_10px_26px_rgba(234,88,12,0.35)] scale-105"
-                        : "bg-white border border-zinc-200/90 shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)] hover:border-zinc-300 hover:shadow-[0_8px_22px_rgba(0,0,0,0.12),0_0_10px_rgba(234,88,12,0.15)]"
-                        }`}
+                      className={`${sizeClass} rounded-full overflow-hidden flex items-center justify-center cursor-pointer p-0.5 origin-center transition-[border-color,box-shadow] duration-200 ${
+                        isActive
+                          ? "bg-white border-2 border-[#ea580c] shadow-[0_0_0_3px_rgba(234,88,12,0.22),0_10px_26px_rgba(234,88,12,0.35)] scale-105"
+                          : "bg-white border border-zinc-200/90 shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)] hover:border-zinc-300 hover:shadow-[0_8px_22px_rgba(0,0,0,0.12),0_0_10px_rgba(234,88,12,0.15)]"
+                      }`}
                       aria-label={`Select Project ${proj.number} - ${proj.title}`}
                     >
                       {/* Image inside small circle with graceful fallback */}
-                      <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center bg-zinc-100">
+                      <div className="relative w-full h-full rounded-full overflow-hidden flex items-center justify-center bg-zinc-100">
                         {hasImage ? (
-                          <img
+                          <Image
                             src={proj.circleImage}
                             alt={proj.title}
-                            className="w-full h-full object-cover object-center scale-[1.09] transition-transform duration-300"
+                            fill
+                            sizes="(max-width: 640px) 58px, 72px"
+                            quality={75}
+                            className="object-cover object-center scale-[1.09] transition-transform duration-300"
                             onError={() => {
                               setFailedSmallImages((prev) => ({
                                 ...prev,
@@ -482,21 +537,36 @@ export default function Projects() {
                         )}
                       </div>
                     </motion.button>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
-          </div>
+          </motion.div>
 
           {/* RIGHT: Dedicated Project Information Area */}
-          <div className="lg:col-span-5 xl:col-span-6 flex flex-col items-start justify-center lg:pl-2 xl:pl-4">
-            <AnimatePresence mode="wait">
+          <motion.div
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+            animate={
+              hasEntered
+                ? { opacity: 1, y: 0 }
+                : shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 14 }
+            }
+            transition={{
+              duration: shouldReduceMotion ? 0.25 : 0.55,
+              delay: d(0.24),
+              ease: LUXURY_EASE,
+            }}
+            className="sm:col-span-6 lg:col-span-5 xl:col-span-6 flex flex-col items-start justify-center sm:pl-2 xl:pl-4"
+          >
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeProject}
-                initial={{ opacity: 0, y: 10 }}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.35, ease: LUXURY_EASE }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: shouldReduceMotion ? 0.15 : 0.35, ease: LUXURY_EASE }}
                 className="w-full flex flex-col items-start"
               >
                 {/* Project Number + Category Pill */}
@@ -518,7 +588,7 @@ export default function Projects() {
                 </div>
 
                 {/* Short Project Description */}
-                <div className="w-full max-w-lg mb-4 sm:mb-5">
+                <div className="w-full max-w-xl lg:max-w-lg mb-4 sm:mb-5">
                   <p className="text-sm sm:text-[15px] text-zinc-600 leading-relaxed font-sans text-justify">
                     {currentProject.description}
                   </p>
@@ -541,7 +611,7 @@ export default function Projects() {
                   <motion.button
                     type="button"
                     onClick={() => setIsModalOpen(true)}
-                    whileHover={{ scale: 1.02, y: -2 }}
+                    whileHover={shouldReduceMotion ? undefined : { scale: 1.02, y: -2 }}
                     whileTap={{ scale: 0.98 }}
                     className="flex-1 sm:flex-initial inline-flex items-center justify-center px-5 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#ff6a00] to-[#ea580c] border border-orange-400/40 hover:border-orange-300/60 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_6px_18px_rgba(234,88,12,0.22)] hover:shadow-[0_3px_6px_rgba(0,0,0,0.05),0_12px_24px_rgba(234,88,12,0.30)] transition-all duration-300 ease-out group font-sans cursor-pointer whitespace-nowrap"
                   >
@@ -570,11 +640,11 @@ export default function Projects() {
                 </div>
               </motion.div>
             </AnimatePresence>
-          </div>
+          </motion.div>
         </div>
       </div>
 
-      {/* CHANGE 5: Premium View Project Modal */}
+      {/* Premium View Project Modal */}
       <AnimatePresence>
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8">
@@ -583,23 +653,23 @@ export default function Projects() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: shouldReduceMotion ? 0.15 : 0.25 }}
               onClick={() => setIsModalOpen(false)}
               className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer"
             />
 
             {/* Modal Dialog Card with Premium Shadow */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 16 }}
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.3, ease: LUXURY_EASE }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: shouldReduceMotion ? 0.15 : 0.3, ease: LUXURY_EASE }}
               className="relative w-full max-w-4xl max-h-[90vh] bg-[#fafaf9] border border-zinc-200/90 rounded-[24px] sm:rounded-[28px] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.25),0_10px_30px_rgba(0,0,0,0.12)] overflow-hidden z-10 flex flex-col"
               role="dialog"
               aria-modal="true"
               aria-labelledby="modal-project-title"
             >
-              {/* Close Button - Fixed in top-right of modal card */}
+              {/* Close Button */}
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
@@ -609,35 +679,41 @@ export default function Projects() {
                 <X className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
-              {/* Scrollable Modal Body - Same unified scroll behavior as Skills screen */}
+              {/* Scrollable Modal Body */}
               <div className="w-full max-h-[90vh] overflow-y-auto modal-scrollbar px-6 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-7 lg:px-10 lg:pb-10 lg:pt-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-                  {/* LEFT COLUMN: Sticky Anchor matching Skills screen (stays pinned at top while scrolling) */}
+                  {/* LEFT COLUMN: Sticky Anchor */}
                   <div className="lg:col-span-6 flex flex-col gap-3.5 lg:sticky lg:top-6 sm:lg:top-7 lg:top-8 self-start select-none">
                     {/* Main Modal Image Container with Layered Shadow */}
                     <div className="relative w-full aspect-[16/10] bg-zinc-100 rounded-2xl border border-zinc-200/90 overflow-hidden flex items-center justify-center shadow-[0_16px_40px_rgba(0,0,0,0.12),0_4px_12px_rgba(0,0,0,0.06)] group">
                       {currentProject.modalImages.length > 0 &&
-                        !failedModalImages[`${currentProject.id}-${modalImageIndex}`] ? (
+                      !failedModalImages[`${currentProject.id}-${modalImageIndex}`] ? (
                         <AnimatePresence mode="wait">
-                          <motion.img
+                          <motion.div
                             key={`modal-img-${currentProject.id}-${modalImageIndex}`}
-                            src={currentProject.modalImages[modalImageIndex]}
-                            alt={`${currentProject.title} preview ${modalImageIndex + 1}`}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            transition={{ duration: 0.35, ease: "easeInOut" }}
-                            className="w-full h-full object-cover object-top select-none pointer-events-none"
-                            onError={() => {
-                              setFailedModalImages((prev) => ({
-                                ...prev,
-                                [`${currentProject.id}-${modalImageIndex}`]: true,
-                              }));
-                            }}
-                          />
+                            transition={{ duration: shouldReduceMotion ? 0.15 : 0.35, ease: "easeInOut" }}
+                            className="relative w-full h-full select-none pointer-events-none"
+                          >
+                            <Image
+                              src={currentProject.modalImages[modalImageIndex]}
+                              alt={`${currentProject.title} preview ${modalImageIndex + 1}`}
+                              fill
+                              sizes="(max-width: 1024px) 92vw, 440px"
+                              quality={85}
+                              className="object-cover object-top"
+                              onError={() => {
+                                setFailedModalImages((prev) => ({
+                                  ...prev,
+                                  [`${currentProject.id}-${modalImageIndex}`]: true,
+                                }));
+                              }}
+                            />
+                          </motion.div>
                         </AnimatePresence>
                       ) : (
-                        /* Skeleton Mockup in Modal */
                         <div className="w-full h-full bg-gradient-to-br from-zinc-100 via-zinc-200/60 to-zinc-200/80 p-5 flex flex-col justify-between relative overflow-hidden">
                           <div className="w-1/3 h-3 rounded-full bg-white/80" />
                           <div className="w-full h-[55%] rounded-xl bg-white/85 border border-zinc-200/70 p-3.5 flex flex-col justify-between shadow-sm relative overflow-hidden">
@@ -674,37 +750,37 @@ export default function Projects() {
                       </div>
                     )}
 
-                    {/* Action Buttons: GitHub & Live Project (Left Corner) */}
+                    {/* Action Buttons: GitHub & Live Project */}
                     {(Boolean(currentProject.githubUrl) ||
                       Boolean(currentProject.liveUrl)) && (
-                        <div className="w-full pt-3 flex items-center gap-3 flex-wrap">
-                          {currentProject.githubUrl && (
-                            <a
-                              href={currentProject.githubUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-zinc-800 bg-white border border-zinc-300 hover:border-[#12221b] hover:bg-[#12221b] hover:text-white hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98] shadow-sm hover:shadow-[0_8px_20px_rgba(18,34,27,0.22)] transition-all duration-150 ease-out cursor-pointer group"
-                            >
-                              <GithubIcon className="w-4 h-4 transition-transform duration-150 ease-out group-hover:scale-110" />
-                              <span>GitHub</span>
-                            </a>
-                          )}
-                          {currentProject.liveUrl && (
-                            <a
-                              href={currentProject.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#ff6a00] to-[#ea580c] hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98] shadow-[0_4px_14px_rgba(234,88,12,0.25)] hover:shadow-[0_8px_24px_rgba(234,88,12,0.4)] transition-all duration-150 ease-out cursor-pointer group"
-                            >
-                              <span>Live Project</span>
-                              <ExternalLink className="w-4 h-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                            </a>
-                          )}
-                        </div>
-                      )}
+                      <div className="w-full pt-3 flex items-center gap-3 flex-wrap">
+                        {currentProject.githubUrl && (
+                          <a
+                            href={currentProject.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-zinc-800 bg-white border border-zinc-300 hover:border-[#12221b] hover:bg-[#12221b] hover:text-white hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98] shadow-sm hover:shadow-[0_8px_20px_rgba(18,34,27,0.22)] transition-all duration-150 ease-out cursor-pointer group"
+                          >
+                            <GithubIcon className="w-4 h-4 transition-transform duration-150 ease-out group-hover:scale-110" />
+                            <span>GitHub</span>
+                          </a>
+                        )}
+                        {currentProject.liveUrl && (
+                          <a
+                            href={currentProject.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#ff6a00] to-[#ea580c] hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98] shadow-[0_4px_14px_rgba(234,88,12,0.25)] hover:shadow-[0_8px_24px_rgba(234,88,12,0.4)] transition-all duration-150 ease-out cursor-pointer group"
+                          >
+                            <span>Live Project</span>
+                            <ExternalLink className="w-4 h-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </div>
 
-                  {/* RIGHT COLUMN: Natural Flow Content matching Skills screen */}
+                  {/* RIGHT COLUMN: Natural Flow Content */}
                   <div className="lg:col-span-6 flex flex-col items-start pr-1 sm:pr-2">
                     {/* Project Number + Category + Duration */}
                     <div className="flex items-center gap-2 flex-wrap mb-2">

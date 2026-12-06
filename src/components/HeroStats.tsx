@@ -5,8 +5,8 @@ import { motion, useReducedMotion } from "framer-motion";
 
 const STATS = [
   { value: "10+", label: "Projects" },
-  { value: "5+", label: "Technologies" },
-  { value: "1+", label: "Years Experience" },
+  { value: "15+", label: "Technologies" },
+  { value: "1", label: "Year Experience" },
   { value: "100%", label: "Passionate" },
 ];
 
@@ -26,9 +26,8 @@ export const HeroStats: React.FC = () => {
           {STATS.map((stat, idx) => (
             <div
               key={idx}
-              className={`flex flex-col items-center justify-center text-center px-1 sm:px-3 ${
-                idx === 0 ? "pl-2" : ""
-              } ${idx === STATS.length - 1 ? "pr-2" : ""}`}
+              className={`flex flex-col items-center justify-center text-center px-1 sm:px-3 ${idx === 0 ? "pl-2" : ""
+                } ${idx === STATS.length - 1 ? "pr-2" : ""}`}
             >
               <span className="font-sans text-xl sm:text-2xl md:text-[28px] font-bold tracking-tight text-[#101512] leading-tight">
                 {stat.value}

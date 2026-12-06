@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
+import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   GraduationCap,
@@ -10,6 +11,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { navigateToSection } from "@/utils/navigation";
+import { useSectionEntrance } from "@/context/AnimationContext";
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -68,51 +70,67 @@ const details: AboutDetail[] = [
 
 export default function About() {
   const shouldReduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const hasEntered = useSectionEntrance("about", sectionRef);
+
+  const d = (offset: number) => (shouldReduceMotion || !hasEntered ? 0 : offset);
 
   return (
     <section
+      ref={sectionRef}
       id="about"
-      className="relative w-full min-h-[calc(100vh-72px)] bg-[#fafaf9] flex flex-col justify-center py-12 sm:py-16 lg:py-0 px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 overflow-hidden scroll-mt-[72px]"
+      className="relative w-full min-h-[calc(100vh-72px)] md:min-h-0 xl:min-h-[calc(100vh-72px)] bg-[#fafaf9] flex flex-col justify-center py-12 sm:py-16 md:py-16 xl:py-0 px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 overflow-hidden scroll-mt-[72px]"
     >
       {/* Background subtle radial gradient */}
       <div className="absolute inset-0 pointer-events-none select-none bg-[radial-gradient(circle_at_top_right,rgba(255,237,213,0.35),transparent_55%)]" />
 
       <div className="relative z-10 w-full max-w-[1440px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-6 xl:gap-8 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 md:gap-8 xl:gap-8 items-center">
           {/* Left Column: Fixed photo frame, inner image scales smoothly without shifting layout */}
-          <div className="lg:col-span-4 w-full flex justify-center">
-            <div className="relative w-full max-w-[460px] lg:max-w-none aspect-[4/3.7] sm:aspect-[4/3.5] lg:aspect-[4/4.2] rounded-[24px] sm:rounded-[28px] overflow-hidden shadow-xl shadow-zinc-900/10 border border-zinc-200/80 bg-zinc-900 group">
-              <motion.img
-                src="/hero_bg.png"
-                alt="Harish working on code outdoors facing mountains - Passionate Problem Solver"
-                initial={
-                  shouldReduceMotion
+          <div className="md:col-span-5 xl:col-span-4 w-full flex justify-center">
+            <div className="relative w-full max-w-[460px] md:max-w-none aspect-[4/3.7] sm:aspect-[4/3.5] md:aspect-[4/3.9] xl:aspect-[4/4.2] rounded-[24px] sm:rounded-[28px] overflow-hidden shadow-xl shadow-zinc-900/10 border border-zinc-200/80 bg-zinc-900 group">
+              <motion.div
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 1.04 }}
+                animate={
+                  hasEntered
+                    ? { opacity: 1, scale: 1 }
+                    : shouldReduceMotion
                     ? { opacity: 0 }
                     : { opacity: 0, scale: 1.04 }
                 }
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, amount: 0.15 }}
                 transition={{
                   duration: shouldReduceMotion ? 0.3 : 1.0,
                   ease: LUXURY_EASE,
                 }}
-                className="w-full h-full object-cover object-right"
-              />
+                className="relative w-full h-full"
+              >
+                <Image
+                  src="/hero_bg.png"
+                  alt="Harish working on code outdoors facing mountains - Passionate Problem Solver"
+                  fill
+                  sizes="(max-width: 1024px) 92vw, 33vw"
+                  quality={85}
+                  className="object-cover object-right"
+                />
+              </motion.div>
               <div className="absolute inset-0 pointer-events-none rounded-[24px] sm:rounded-[28px] ring-1 ring-inset ring-black/5" />
 
               {/* Handwritten "Passionate Problem Solver" Overlay with Orange Scribble */}
               <div className="absolute right-4 sm:right-6 md:right-7 bottom-5 sm:bottom-7 md:bottom-8 select-none pointer-events-none z-10">
                 <motion.div
                   initial={
-                    shouldReduceMotion
+                    shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, rotate: -18 }
+                  }
+                  animate={
+                    hasEntered
+                      ? { opacity: 1, y: 0, rotate: -18 }
+                      : shouldReduceMotion
                       ? { opacity: 0 }
                       : { opacity: 0, y: 8, rotate: -18 }
                   }
-                  whileInView={{ opacity: 1, y: 0, rotate: -18 }}
-                  viewport={{ once: true, amount: 0.15 }}
                   transition={{
                     duration: shouldReduceMotion ? 0.3 : 0.65,
-                    delay: shouldReduceMotion ? 0 : 0.25,
+                    delay: d(0.25),
                     ease: LUXURY_EASE,
                   }}
                   className="flex flex-col items-start leading-[0.95] tracking-wide text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)] font-script text-2xl sm:text-3xl lg:text-[34px] font-bold"
@@ -135,11 +153,14 @@ export default function About() {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         initial={{ pathLength: shouldReduceMotion ? 1 : 0 }}
-                        whileInView={{ pathLength: 1 }}
-                        viewport={{ once: true, amount: 0.15 }}
+                        animate={
+                          hasEntered
+                            ? { pathLength: 1 }
+                            : { pathLength: shouldReduceMotion ? 1 : 0 }
+                        }
                         transition={{
                           duration: shouldReduceMotion ? 0 : 0.75,
-                          delay: shouldReduceMotion ? 0 : 0.45,
+                          delay: d(0.45),
                           ease: LUXURY_EASE,
                         }}
                       />
@@ -151,19 +172,20 @@ export default function About() {
           </div>
 
           {/* Middle Column: Eyebrow, Main Heading, Bio, and CTA */}
-          <div className="lg:col-span-4 flex flex-col items-start justify-center">
+          <div className="md:col-span-7 xl:col-span-4 flex flex-col items-start justify-center">
             {/* 1. About label appears first */}
             <motion.div
-              initial={
-                shouldReduceMotion
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
                   ? { opacity: 0 }
                   : { opacity: 0, y: 10 }
               }
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
               transition={{
                 duration: shouldReduceMotion ? 0.25 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.1,
+                delay: d(0.1),
                 ease: LUXURY_EASE,
               }}
               className="flex items-center gap-2 mb-2 sm:mb-3"
@@ -178,16 +200,17 @@ export default function About() {
             <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[44px] xl:text-[48px] font-serif font-bold text-[#12221b] tracking-tight leading-[1.08] mb-3 sm:mb-4">
               <span className="block overflow-hidden">
                 <motion.span
-                  initial={
-                    shouldReduceMotion
+                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                  animate={
+                    hasEntered
+                      ? { opacity: 1, y: 0 }
+                      : shouldReduceMotion
                       ? { opacity: 0 }
                       : { opacity: 0, y: 12 }
                   }
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
                   transition={{
                     duration: shouldReduceMotion ? 0.25 : 0.55,
-                    delay: shouldReduceMotion ? 0 : 0.2,
+                    delay: d(0.2),
                     ease: LUXURY_EASE,
                   }}
                   className="block"
@@ -197,16 +220,17 @@ export default function About() {
               </span>
               <span className="block overflow-hidden">
                 <motion.span
-                  initial={
-                    shouldReduceMotion
+                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                  animate={
+                    hasEntered
+                      ? { opacity: 1, y: 0 }
+                      : shouldReduceMotion
                       ? { opacity: 0 }
                       : { opacity: 0, y: 12 }
                   }
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
                   transition={{
                     duration: shouldReduceMotion ? 0.25 : 0.55,
-                    delay: shouldReduceMotion ? 0 : 0.28,
+                    delay: d(0.28),
                     ease: LUXURY_EASE,
                   }}
                   className="block"
@@ -219,19 +243,20 @@ export default function About() {
 
             {/* 3. Description follows */}
             <motion.p
-              initial={
-                shouldReduceMotion
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0 }
+                  : shouldReduceMotion
                   ? { opacity: 0 }
                   : { opacity: 0, y: 10 }
               }
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
               transition={{
                 duration: shouldReduceMotion ? 0.25 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.36,
+                delay: d(0.36),
                 ease: LUXURY_EASE,
               }}
-              className="text-xs sm:text-base text-zinc-600 font-sans leading-relaxed mb-6 sm:mb-7 max-w-lg text-justify"
+              className="text-xs sm:text-base text-zinc-600 font-sans leading-relaxed mb-6 sm:mb-7 max-w-lg md:max-w-xl xl:max-w-lg text-justify"
             >
               Motivated AI and Data Science undergraduate with hands-on experience
               in Full Stack and Mobile Application Development. I love building
@@ -241,15 +266,18 @@ export default function About() {
             {/* 4. CTA appears after the description */}
             <motion.div
               initial={
-                shouldReduceMotion
+                shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }
+              }
+              animate={
+                hasEntered
+                  ? { opacity: 1, y: 0, scale: 1 }
+                  : shouldReduceMotion
                   ? { opacity: 0 }
                   : { opacity: 0, y: 10, scale: 0.98 }
               }
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.15 }}
               transition={{
                 duration: shouldReduceMotion ? 0.25 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.44,
+                delay: d(0.44),
                 ease: LUXURY_EASE,
               }}
               className="inline-block"
@@ -271,28 +299,29 @@ export default function About() {
             </motion.div>
           </div>
 
-          {/* Right Column: 4 Rounded Glass Cards appearing sequentially with subtle stagger */}
-          <div className="lg:col-span-4 flex flex-col gap-3 sm:gap-3.5 w-full">
+          {/* Right / Bottom Column: Responsive card grid (1 col mobile, 2 cols tablet, 1 col desktop sidebar) */}
+          <div className="md:col-span-12 xl:col-span-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3 sm:gap-4 xl:gap-3.5 w-full">
             {details.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <motion.div
                   key={item.title}
-                  initial={
-                    shouldReduceMotion
+                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                  animate={
+                    hasEntered
+                      ? { opacity: 1, y: 0 }
+                      : shouldReduceMotion
                       ? { opacity: 0 }
                       : { opacity: 0, y: 12 }
                   }
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
                   transition={{
                     duration: shouldReduceMotion ? 0.25 : 0.5,
-                    delay: shouldReduceMotion ? 0 : 0.38 + idx * 0.07,
+                    delay: d(0.38 + idx * 0.07),
                     ease: LUXURY_EASE,
                   }}
-                  className="rounded-2xl border border-zinc-200/80 bg-white/95 backdrop-blur-md p-3 sm:p-4 lg:p-3 xl:p-4 shadow-sm hover:shadow-md hover:border-zinc-300 transition-[border-color,box-shadow] duration-200 flex items-center justify-between gap-2.5 sm:gap-3.5"
+                  className="rounded-2xl border border-zinc-200/80 bg-white/95 backdrop-blur-md p-3 sm:p-4 xl:p-4 shadow-sm hover:shadow-md hover:border-zinc-300 transition-[border-color,box-shadow] duration-200 flex items-center justify-between gap-2.5 sm:gap-3.5"
                 >
-                  <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-[95px] sm:min-w-[115px] lg:min-w-[100px] xl:min-w-[115px]">
+                  <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-[95px] sm:min-w-[115px] xl:min-w-[115px]">
                     <div className="w-8 h-8 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-xl bg-[#eef7f3] text-[#163327] flex items-center justify-center shrink-0">
                       <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 xl:w-5 xl:h-5 text-[#163327]" />
                     </div>
@@ -300,9 +329,7 @@ export default function About() {
                       {item.title}
                     </span>
                   </div>
-                  <div className="flex-1 text-left pl-1">
-                    {item.content}
-                  </div>
+                  <div className="flex-1 text-left pl-1">{item.content}</div>
                 </motion.div>
               );
             })}
